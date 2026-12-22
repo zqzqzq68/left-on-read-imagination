@@ -26,10 +26,23 @@ def output_path() -> Path:
     return local_dir / "entry.txt"
 
 
+def validate(text: str) -> str:
+    """Keep the entry to one clean sentence inside the size gate."""
+    cleaned = " ".join(text.split())
+    if not 1 <= len(cleaned) <= 240:
+        raise ValueError("excuse must be between 1 and 240 characters")
+    if cleaned.count(".") != 1 or not cleaned.endswith("."):
+        raise ValueError("excuse must be exactly one sentence")
+    if "http" in cleaned or "@" in cleaned:
+        raise ValueError("excuse must carry no links or handles")
+    return cleaned
+
+
 def main() -> None:
+    excuse = validate(EXCUSE)
     path = output_path()
-    path.write_text(EXCUSE + "\n", encoding="utf-8")
-    print(EXCUSE)
+    path.write_text(excuse + "\n", encoding="utf-8")
+    print(excuse)
 
 
 if __name__ == "__main__":
